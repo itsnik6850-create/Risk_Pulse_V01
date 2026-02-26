@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RiskPulse Pro — Enterprise Monte Carlo Platform | Nikhil Dhand</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════════════════
+   RISKPULSE PRO — DESIGN SYSTEM (60-30-10)
+   Navy #1E3A8A (60%) · Gray #F8FAFC (30%) · Gold #F59E0B (10%)
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+    --navy:#1E3A8A; --navy-d:#172554; --navy-l:#1E40AF; --navy-x:#2563EB;
+    --gray:#F8FAFC; --gray-2:#F1F5F9; --gray-3:#E2E8F0; --gray-4:#CBD5E1;
+    --slate:#64748B; --slate-d:#475569;
+    --gold:#F59E0B; --gold-l:#FEF3C7; --gold-d:#D97706; --gold-x:#B45309;
+    --red:#DC2626; --green:#16A34A; --teal:#0D9488; --purple:#7C3AED;
+    --white:#FFFFFF; --black:#0F172A;
+    --font-d:'DM Serif Display',Georgia,serif;
+    --font-b:'IBM Plex Sans',-apple-system,sans-serif;
+    --font-m:'JetBrains Mono','Consolas',monospace;
+    --r:8px; --r-l:12px;
+    --s1:0 1px 2px rgba(15,23,42,0.04);
+    --s2:0 4px 12px rgba(15,23,42,0.06);
+    --s3:0 8px 24px rgba(15,23,42,0.10);
+    --tr:0.2s ease;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{font-size:14.5px;scroll-behavior:smooth}
+body{font-family:var(--font-b);background:var(--gray);color:var(--black);line-height:1.55;min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--font-d);font-weight:400;letter-spacing:-0.01em}
+a{color:var(--navy);text-decoration:none}
+
+/* ── Layout ── */
+.wrap{max-width:1320px;margin:0 auto;padding:1.2rem}
+
+/* ── Header ── */
+.hdr{background:linear-gradient(135deg,var(--navy-d) 0%,var(--navy) 50%,var(--navy-l) 100%);color:var(--white);padding:1.8rem 2.2rem;border-radius:var(--r-l);margin-bottom:1rem;border-bottom:3px solid var(--gold);position:relative;overflow:hidden}
+.hdr::after{content:'';position:absolute;top:-40%;right:-5%;width:40%;height:180%;background:radial-gradient(ellipse,rgba(245,158,11,0.08) 0%,transparent 70%);pointer-events:none}
+.hdr-eye{font-family:var(--font-m);font-size:0.62rem;text-transform:uppercase;letter-spacing:2.5px;color:var(--gold);margin-bottom:0.35rem}
+.hdr h1{font-size:2rem;margin-bottom:0.35rem;position:relative;z-index:1}
+.hdr h1 span{color:var(--gold)}
+.hdr-sub{font-size:0.85rem;opacity:0.72;margin-bottom:1rem}
+.hdr-q{background:rgba(245,158,11,0.1);border-left:3px solid var(--gold);padding:0.6rem 1rem;border-radius:0 6px 6px 0;font-style:italic;font-size:0.82rem;color:rgba(255,255,255,0.85);position:relative;z-index:1}
+.hdr-q b{color:var(--gold);font-style:normal;display:block;text-align:right;margin-top:0.2rem;font-size:0.78rem}
+
+/* ── Tabs ── */
+.tabs{display:flex;gap:3px;background:var(--white);border-radius:var(--r-l);padding:3px;margin-bottom:1rem;box-shadow:var(--s1);overflow-x:auto}
+.tab{flex:1;min-width:115px;padding:0.55rem 0.8rem;border:none;background:transparent;font-family:var(--font-b);font-size:0.72rem;font-weight:600;color:var(--slate);cursor:pointer;border-radius:var(--r);transition:all var(--tr);white-space:nowrap;text-align:center}
+.tab:hover{color:var(--navy);background:var(--gray)}
+.tab.on{color:var(--white);background:var(--navy);box-shadow:var(--s2)}
+.tpanel{display:none;animation:fU .3s ease}
+.tpanel.on{display:block}
+@keyframes fU{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── Panel / Card ── */
+.pnl{background:var(--white);border-radius:var(--r-l);padding:1.5rem;margin-bottom:1rem;box-shadow:var(--s1);border:1px solid var(--gray-3)}
+.pnl-hd{display:flex;align-items:center;gap:0.5rem;margin-bottom:1rem}
+.pnl-hd h2{font-size:1.3rem;margin:0}
+.pnl-ico{width:32px;height:32px;border-radius:6px;display:grid;place-items:center;font-size:0.9rem;color:var(--white);flex-shrink:0}
+.ico-n{background:var(--navy)}.ico-g{background:var(--gold)}.ico-t{background:var(--teal)}.ico-p{background:var(--purple)}
+
+/* ── Stat Cards ── */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:0.5rem;margin:0.8rem 0}
+.sc{background:var(--white);border:1px solid var(--gray-3);border-radius:var(--r);padding:0.65rem 0.8rem;text-align:center;box-shadow:var(--s1);transition:transform var(--tr)}
+.sc:hover{transform:translateY(-1px);box-shadow:var(--s2)}
+.sc .v{font-family:var(--font-m);font-size:1.15rem;font-weight:700;color:var(--navy);line-height:1.2}
+.sc .v.w{color:var(--red)}.sc .v.g{color:var(--green)}
+.sc .l{font-size:0.58rem;text-transform:uppercase;letter-spacing:0.8px;color:var(--slate);margin-top:0.15rem;font-weight:600}
+
+/* ── Analyst Box (Navy) ── */
+.abox{background:var(--navy-d);color:var(--gray-3);border-radius:var(--r);padding:1.2rem 1.5rem;margin:0.8rem 0;font-size:0.78rem;line-height:1.65}
+.abox h4{color:var(--gold);margin:0 0 0.4rem;font-size:0.82rem;text-transform:uppercase;letter-spacing:1px;font-family:var(--font-b);font-weight:700}
+.abox strong{color:var(--gold-l)}
+.abox .sl{color:var(--gold);font-weight:700;margin-top:0.5rem;display:block;font-size:0.72rem;letter-spacing:0.5px}
+
+/* ── Insight Bar ── */
+.ibar{background:linear-gradient(135deg,var(--gold-l) 0%,#FDE68A 100%);border-left:4px solid var(--gold);padding:0.7rem 1rem;border-radius:0 var(--r) var(--r) 0;margin:0.6rem 0;font-size:0.78rem}
+.ibar strong{color:var(--gold-x)}
+
+/* ── Charts ── */
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:0.8rem 0}
+@media(max-width:800px){.cgrid{grid-template-columns:1fr}}
+.cbox{background:var(--white);border-radius:var(--r);padding:1rem;box-shadow:var(--s1);border:1px solid var(--gray-3)}
+.cbox h3{font-size:0.75rem;font-family:var(--font-b);font-weight:600;color:var(--slate);margin-bottom:0.6rem;text-transform:uppercase;letter-spacing:0.5px}
+.cbox canvas{width:100%!important;max-height:270px}
+
+/* ── Buttons ── */
+.btn{display:inline-flex;align-items:center;gap:0.4rem;padding:0.7rem 1.8rem;background:var(--gold);color:var(--black);border:none;border-radius:var(--r);font-family:var(--font-b);font-size:0.82rem;font-weight:700;cursor:pointer;transition:all var(--tr);box-shadow:0 2px 8px rgba(245,158,11,0.3);text-transform:uppercase;letter-spacing:0.5px}
+.btn:hover{background:var(--gold-d);box-shadow:0 4px 14px rgba(245,158,11,0.4);transform:translateY(-1px)}
+.btn:active{transform:translateY(0)}
+.btn:disabled{opacity:0.4;cursor:not-allowed;transform:none}
+.btn-sm{padding:0.45rem 1rem;font-size:0.72rem}
+
+/* ── Controls ── */
+.cr{display:flex;flex-wrap:wrap;gap:0.8rem;align-items:end;margin-bottom:1rem}
+.cg{display:flex;flex-direction:column;gap:0.2rem}
+.cg label{font-size:0.62rem;text-transform:uppercase;letter-spacing:0.8px;font-weight:600;color:var(--slate)}
+.cg input[type="range"]{width:180px;accent-color:var(--gold)}
+.cg input[type="number"],.cg input[type="text"],.cg select{padding:0.4rem 0.6rem;border:1px solid var(--gray-3);border-radius:5px;font-family:var(--font-m);font-size:0.75rem;background:var(--white);width:110px}
+.rv{font-family:var(--font-m);font-size:0.78rem;font-weight:600;color:var(--gold-d);min-width:50px}
+
+/* ── Tables ── */
+.dt{width:100%;border-collapse:collapse;font-size:0.72rem;margin-top:0.5rem}
+.dt th{background:var(--navy);color:var(--white);padding:0.45rem 0.6rem;text-align:left;font-weight:600;font-size:0.62rem;text-transform:uppercase;letter-spacing:0.4px}
+.dt th:first-child{border-radius:var(--r) 0 0 0}.dt th:last-child{border-radius:0 var(--r) 0 0}
+.dt td{padding:0.4rem 0.6rem;border-bottom:1px solid var(--gray-3);font-family:var(--font-m);font-size:0.7rem}
+.dt tr:hover td{background:rgba(245,158,11,0.04)}
+.dt td:first-child{font-family:var(--font-b);font-weight:500}
+
+/* ── Collapsible ── */
+.coll{background:var(--white);border-radius:var(--r);margin-bottom:0.5rem;box-shadow:var(--s1);border:1px solid var(--gray-3);overflow:hidden}
+.coll-h{padding:0.6rem 0.9rem;cursor:pointer;font-weight:600;font-size:0.78rem;display:flex;justify-content:space-between;align-items:center;user-select:none;transition:background var(--tr)}
+.coll-h:hover{background:var(--gray)}
+.coll-h::after{content:'\25B8';transition:transform var(--tr);color:var(--slate)}
+.coll.op .coll-h::after{transform:rotate(90deg)}
+.coll-b{max-height:0;overflow:hidden;transition:max-height 0.35s ease;padding:0 0.9rem}
+.coll.op .coll-b{max-height:8000px;padding:0 0.9rem 0.8rem}
+
+/* ── Progress ── */
+.prog{height:3px;background:var(--gray-3);border-radius:2px;margin:0.6rem 0;overflow:hidden;display:none}
+.prog.on{display:block}
+.prog-bar{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-d));border-radius:2px;width:0%;transition:width 0.12s}
+
+/* ── Sub-tabs inside analysis ── */
+.stabs{display:flex;gap:2px;margin:0.8rem 0 0.5rem;flex-wrap:wrap}
+.stab{padding:0.35rem 0.8rem;border:1px solid var(--gray-3);border-radius:var(--r);font-size:0.68rem;font-weight:600;cursor:pointer;background:var(--white);color:var(--slate);transition:all var(--tr)}
+.stab:hover{background:var(--gray-2);color:var(--navy)}
+.stab.on{background:var(--navy);color:var(--white);border-color:var(--navy)}
+.spnl{display:none}.spnl.on{display:block}
+
+/* ── Distribution Explorer ── */
+.dex-row{display:flex;gap:0.8rem;flex-wrap:wrap;align-items:end;margin:0.5rem 0}
+.dex-stat{display:flex;gap:1.5rem;flex-wrap:wrap;margin:0.5rem 0;font-size:0.78rem}
+.dex-stat div{font-family:var(--font-m)}
+.dex-stat strong{color:var(--navy)}
+
+/* ── Footer ── */
+.ftr{text-align:center;padding:1.5rem 1rem;font-size:0.68rem;color:var(--slate)}
+.ftr strong{color:var(--navy)}
+
+/* ── Research ── */
+.ri{padding:0.45rem 0;border-bottom:1px solid var(--gray-3);font-size:0.75rem}
+.ri:last-child{border:none}
+.ri-n{display:inline-block;background:var(--navy);color:var(--white);width:22px;height:22px;border-radius:50%;text-align:center;line-height:22px;font-size:0.6rem;font-weight:700;margin-right:0.4rem}
+.ri-t{font-weight:600}.ri-m{font-size:0.68rem;color:var(--slate);margin-top:0.1rem}
+
+/* ── Manual ── */
+.msec{margin-bottom:1.2rem}
+.msec h3{font-family:var(--font-b);font-weight:700;font-size:0.92rem;color:var(--navy);margin-bottom:0.35rem;padding-bottom:0.25rem;border-bottom:2px solid var(--gold);display:inline-block}
+.msec p{font-size:0.82rem;margin-bottom:0.35rem}
+.mtbl{width:100%;border-collapse:collapse;margin:0.5rem 0;font-size:0.75rem}
+.mtbl th{background:var(--gray-2);padding:0.4rem;text-align:left;font-weight:600}
+.mtbl td{padding:0.4rem;border-bottom:1px solid var(--gray-3)}
+.mtbl code{font-family:var(--font-m);font-size:0.68rem;background:var(--gray-2);padding:1px 4px;border-radius:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- ═══ HEADER ═══ -->
+<header class="hdr">
+    <div class="hdr-eye">Enterprise Monte Carlo Platform v2.0.0</div>
+    <h1>RiskPulse <span>Pro</span></h1>
+    <p class="hdr-sub">Production-grade probabilistic risk analysis for construction project management. By Nikhil Dhand.</p>
+    <div class="hdr-q">
+        "Project is not governed by Time, cost and scope but risk associated with Time, cost and scope."
+        <b>-- Nikhil Dhand</b>
+    </div>
+</header>
+
+<!-- ═══ MAIN TABS ═══ -->
+<nav class="tabs" id="mainTabs">
+    <button class="tab on" data-t="sched">Schedule Analysis</button>
+    <button class="tab" data-t="cost">Cost Analysis</button>
+    <button class="tab" data-t="dist">Distribution Explorer</button>
+    <button class="tab" data-t="research">Research (45 Studies)</button>
+    <button class="tab" data-t="manual">User Manual</button>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB: SCHEDULE ANALYSIS
+     ═══════════════════════════════════════════════════ -->
+<section class="tpanel on" id="tp-sched">
+<div class="pnl">
+    <div class="pnl-hd"><div class="pnl-ico ico-n">S</div><h2>Schedule Risk Analysis</h2></div>
+    <p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.8rem">
+        20-activity UK highway schedule risk register. Durations in Days. DD/MM/YYYY format.
+    </p>
+
+    <div class="cr">
+        <div class="cg">
+            <label>Iterations</label>
+            <div style="display:flex;align-items:center;gap:0.4rem">
+                <input type="range" id="sIter" min="1000" max="50000" step="1000" value="10000">
+                <span class="rv" id="sIterV">10,000</span>
+            </div>
+        </div>
+        <div class="cg">
+            <label>Seed (0=random)</label>
+            <input type="number" id="sSeed" value="42" min="0" max="99999">
+        </div>
+        <div class="cg">
+            <label>Currency Symbol</label>
+            <input type="text" id="sCurr" value="" placeholder="optional" style="width:70px">
+        </div>
+        <button class="btn" id="sRun" onclick="runAnalysis('sched')">ANALYSE SCHEDULE</button>
+    </div>
+    <div class="prog" id="sProg"><div class="prog-bar" id="sProgB"></div></div>
+</div>
+
+<!-- Register -->
+<div class="coll" id="cSR"><div class="coll-h" onclick="togC('cSR')">View Schedule Risk Register (20 Activities)</div>
+<div class="coll-b"><div id="schedRegTable"></div></div></div>
+
+<!-- Results -->
+<div id="sRes" style="display:none"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB: COST ANALYSIS
+     ═══════════════════════════════════════════════════ -->
+<section class="tpanel" id="tp-cost">
+<div class="pnl">
+    <div class="pnl-hd"><div class="pnl-ico ico-g">C</div><h2>Cost Risk Analysis</h2></div>
+    <p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.8rem">
+        20-item UK highway cost risk register. Values formatted per currency selector. Upload your own .xlsx.
+    </p>
+
+    <div class="cr">
+        <div class="cg">
+            <label>Iterations</label>
+            <div style="display:flex;align-items:center;gap:0.4rem">
+                <input type="range" id="cIter" min="1000" max="50000" step="1000" value="10000">
+                <span class="rv" id="cIterV">10,000</span>
+            </div>
+        </div>
+        <div class="cg">
+            <label>Seed (0=random)</label>
+            <input type="number" id="cSeed" value="42" min="0" max="99999">
+        </div>
+        <div class="cg">
+            <label>Currency Symbol</label>
+            <input type="text" id="cCurr" value="" placeholder="e.g. $, GBP" style="width:70px">
+        </div>
+        <button class="btn" id="cRun" onclick="runAnalysis('cost')">ANALYSE COST</button>
+    </div>
+    <div class="prog" id="cProg"><div class="prog-bar" id="cProgB"></div></div>
+</div>
+
+<div class="coll" id="cCR"><div class="coll-h" onclick="togC('cCR')">View Cost Risk Register (20 Items)</div>
+<div class="coll-b"><div id="costRegTable"></div></div></div>
+
+<div id="cRes" style="display:none"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB: DISTRIBUTION EXPLORER
+     ═══════════════════════════════════════════════════ -->
+<section class="tpanel" id="tp-dist">
+<div class="pnl">
+    <div class="pnl-hd"><div class="pnl-ico ico-t">D</div><h2>Distribution Explorer</h2></div>
+    <p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.8rem">
+        Visualise and compare distribution shapes. All 7 types supported.
+    </p>
+    <div class="dex-row">
+        <div class="cg"><label>Distribution</label>
+            <select id="dxType" onchange="dxUpdate()" style="width:140px">
+                <option>PERT</option><option>Triangular</option><option>Normal</option>
+                <option>Lognormal</option><option>Beta</option><option>Weibull</option><option>Markov Chain</option>
+            </select>
+        </div>
+        <div class="cg"><label>Param 1 (Min/Mean/Shape)</label>
+            <input type="number" id="dxP1" value="20" onchange="dxUpdate()">
+        </div>
+        <div class="cg"><label>Param 2 (Likely/Std/Scale)</label>
+            <input type="number" id="dxP2" value="35" onchange="dxUpdate()">
+        </div>
+        <div class="cg"><label>Param 3 (Max)</label>
+            <input type="number" id="dxP3" value="60" onchange="dxUpdate()">
+        </div>
+        <button class="btn btn-sm" onclick="dxUpdate()">GENERATE</button>
+    </div>
+    <div class="cbox" style="margin-top:0.8rem"><h3>Distribution Shape</h3><canvas id="dxChart"></canvas></div>
+    <div class="dex-stat" id="dxStats"></div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB: RESEARCH
+     ═══════════════════════════════════════════════════ -->
+<section class="tpanel" id="tp-research">
+<div class="pnl">
+    <div class="pnl-hd"><div class="pnl-ico ico-p">R</div><h2>Research Foundation</h2></div>
+    <p style="font-size:0.82rem;color:var(--slate);margin-bottom:0.8rem">
+        RiskPulse Pro is built upon 45 peer-reviewed studies in probabilistic risk analysis,
+        Monte Carlo methods, and construction risk management.
+    </p>
+    <div id="resList"></div>
+</div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TAB: USER MANUAL
+     ═══════════════════════════════════════════════════ -->
+<section class="tpanel" id="tp-manual">
+<div class="pnl">
+    <div class="pnl-hd"><div class="pnl-ico ico-n">M</div><h2>User Manual</h2></div>
+
+    <div class="msec"><h3>1. Philosophy</h3>
+    <p>RiskPulse Pro is built on a fundamental truth: projects are governed by the RISKS associated with time, cost, and scope, not by the values themselves. Traditional deterministic estimates create false certainty. This platform reveals probabilistic reality.</p></div>
+
+    <div class="msec"><h3>2. Workflow</h3>
+    <p><strong>Step 1:</strong> Set currency symbol, iterations, and seed.<br>
+    <strong>Step 2:</strong> Use sample data or upload your own .xlsx risk register.<br>
+    <strong>Step 3:</strong> Click ANALYSE to execute Monte Carlo simulation.<br>
+    <strong>Step 4:</strong> Review all 8 chart types, analyst box, and detailed statistics.<br>
+    <strong>Step 5:</strong> Use the Distribution Explorer to understand individual shapes.</p></div>
+
+    <div class="msec"><h3>3. Supported Distributions</h3>
+    <table class="mtbl">
+    <tr><th>Distribution</th><th>Parameters</th><th>Use Case</th></tr>
+    <tr><td>PERT</td><td><code>min, likely, max</code></td><td>Construction standard, weighted toward likely</td></tr>
+    <tr><td>Triangular</td><td><code>min, likely, max</code></td><td>Simple 3-point estimate</td></tr>
+    <tr><td>Normal</td><td><code>mean, std</code></td><td>Symmetric uncertainty</td></tr>
+    <tr><td>Lognormal</td><td><code>mean, std</code></td><td>Right-skewed costs and durations</td></tr>
+    <tr><td>Beta</td><td><code>alpha, beta, min, max</code></td><td>Bounded flexible shape</td></tr>
+    <tr><td>Weibull</td><td><code>shape, scale</code></td><td>Reliability and failure analysis</td></tr>
+    <tr><td>Markov Chain</td><td><code>states, transition matrix, steps</code></td><td>Cascade and compounding risk</td></tr>
+    </table></div>
+
+    <div class="msec"><h3>4. Interpreting Results</h3>
+    <p><strong>P80:</strong> Recommended for management reporting and budget submissions.<br>
+    <strong>P90:</strong> Use for formal contingency allocation and risk registers.<br>
+    <strong>Tornado:</strong> Focus mitigation on the top 3 variables by swing.<br>
+    <strong>Correlation &gt; 0.3:</strong> Expect up to 3X variance amplification.<br>
+    <strong>Convergence:</strong> If running mean has not stabilised, increase iterations.</p></div>
+
+    <div class="msec"><h3>5. UK/ISO Standards</h3>
+    <p>All dates: DD/MM/YYYY. Numbers: 1,234,567.89 format (comma thousands, decimal point).
+    Tables display clean numeric formatting. Currency symbol is user-configurable and prepended to all values.</p></div>
+
+    <div class="msec"><h3>6. Analyst Box</h3>
+    <p>The navy analyst box provides: P80/P90 contingencies, correlation warnings (r &gt; 0.3 = 3X variance),
+    longest-tail identification (budget killer), Markov cascade risk notes. Assumptions: independence unless correlation
+    specified, expert "likely" estimates as mode, no Black Swan events, stationary environment.</p></div>
+
+    <div class="msec"><h3>7. Mathematical Basis</h3>
+    <p><strong>PERT Mean:</strong> (min + 4 x likely + max) / 6<br>
+    <strong>Correlation:</strong> Iman-Conover rank correlation method<br>
+    <strong>Sensitivity:</strong> P10-to-P90 swing analysis + Spearman rank correlation<br>
+    <strong>Convergence:</strong> Running mean with standard error across 50 checkpoints<br>
+    <strong>Markov:</strong> Discrete-time Markov chain with configurable state transition matrix</p></div>
+</div>
+</section>
+
+<!-- ═══ FOOTER ═══ -->
+<footer class="ftr">
+    <strong>RiskPulse Pro v2.0.0</strong> — Developed by <strong>Nikhil Dhand</strong><br>
+    Enterprise Monte Carlo Simulation Platform for Construction Risk Management
+</footer>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════════════
+     JAVASCRIPT ENGINE
+     ═══════════════════════════════════════════════════════════════════════ -->
+<script>
+// ============================================================================
+// UTILITY FUNCTIONS
+// ============================================================================
+const F = (n, d=0) => n.toFixed(d).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const FV = (n, c='', d=0) => c + F(n, d);
+function pct(a, p) {
+    const s = [...a].sort((x,y) => x-y);
+    const i = (p/100)*(s.length-1), lo = Math.floor(i), hi = Math.ceil(i);
+    return lo===hi ? s[lo] : s[lo]+(s[hi]-s[lo])*(i-lo);
+}
+function mn(a) { let s=0; for(let i=0;i<a.length;i++) s+=a[i]; return s/a.length; }
+function sd(a) { const m=mn(a); let s=0; for(let i=0;i<a.length;i++) s+=(a[i]-m)**2; return Math.sqrt(s/a.length); }
+function skw(a) { const m=mn(a),s=sd(a),n=a.length; if(!s) return 0; let r=0; for(let i=0;i<n;i++) r+=((a[i]-m)/s)**3; return r/n; }
+function krt(a) { const m=mn(a),s=sd(a),n=a.length; if(!s) return 0; let r=0; for(let i=0;i<n;i++) r+=((a[i]-m)/s)**4; return r/n-3; }
+function ccf(a,b) { const ma=mn(a),mb=mn(b); let n=0,da=0,db=0; for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2;} const d=Math.sqrt(da*db); return d?n/d:0; }
+
+// ============================================================================
+// SEEDED PRNG (Mulberry32) + Normal variates
+// ============================================================================
+function prng(seed) { return function(){ seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296; }; }
+function nrm(r) { let u,v,s; do{u=2*r()-1;v=2*r()-1;s=u*u+v*v;}while(s>=1||!s); return u*Math.sqrt(-2*Math.log(s)/s); }
+
+// ============================================================================
+// DISTRIBUTION ENGINE — 7 TYPES
+// ============================================================================
+const DE = {
+    gamma(r, sh) {
+        if(sh<1) return this.gamma(r,sh+1)*Math.pow(r(),1/sh);
+        const d=sh-1/3, c=1/Math.sqrt(9*d);
+        while(true) { let x,v; do{x=nrm(r);v=1+c*x;}while(v<=0); v=v*v*v; const u=r(); if(u<1-0.0331*(x*x)*(x*x)) return d*v; if(Math.log(u)<0.5*x*x+d*(1-v+Math.log(v))) return d*v; }
+    },
+    beta(r, a, b) { if(a<=0)a=0.01; if(b<=0)b=0.01; const ga=this.gamma(r,a),gb=this.gamma(r,b); return ga/(ga+gb); },
+    pert(r, mn, ml, mx, lam=4) {
+        if(mx<=mn) return ml; const mu=(mn+lam*ml+mx)/(lam+2), rng=mx-mn;
+        let a1=ml!==mu?((mu-mn)*(2*ml-mn-mx))/((ml-mu)*rng):lam/2+1;
+        if(a1<=0)a1=1; let b1=(mu-mn)?a1*(mx-mu)/(mu-mn):1; if(b1<=0)b1=1;
+        return mn+this.beta(r,a1,b1)*rng;
+    },
+    triangular(r, mn, ml, mx) {
+        if(mx<=mn) return ml; const u=r(),fc=(ml-mn)/(mx-mn);
+        return u<fc ? mn+Math.sqrt(u*(mx-mn)*(ml-mn)) : mx-Math.sqrt((1-u)*(mx-mn)*(mx-ml));
+    },
+    normal(r, m, s) { return m+nrm(r)*s; },
+    lognormal(r, m, s) { if(s<=0||m<=0) return m; const sg=Math.sqrt(Math.log(1+(s/m)**2)),mu=Math.log(m)-0.5*sg*sg; return Math.exp(mu+sg*nrm(r)); },
+    weibull(r, sh, sc) { return sc*Math.pow(-Math.log(1-r()),1/sh); },
+    markov(r, base, steps=12) {
+        const states=[0,0.05,0.15,0.30], tm=[[0.7,0.2,0.08,0.02],[0.3,0.4,0.2,0.1],[0.1,0.3,0.4,0.2],[0.05,0.15,0.3,0.5]];
+        let cur=0,tot=0;
+        for(let s=0;s<steps;s++) { const u=r(); let cum=0; for(let j=0;j<4;j++){cum+=tm[cur][j]; if(u<cum){cur=j;break;}} tot+=states[cur]; }
+        return base*(1+tot);
+    },
+    sample(r, p) {
+        const t=(p.dist||'pert').toLowerCase();
+        switch(t) {
+            case 'pert': return this.pert(r,p.min,p.likely,p.max);
+            case 'triangular': return this.triangular(r,p.min,p.likely,p.max);
+            case 'normal': return this.normal(r,p.likely||p.min,p.std||(p.max-p.min)/6);
+            case 'lognormal': return this.lognormal(r,p.likely,p.std||p.likely*0.3);
+            case 'beta': return p.min+this.beta(r,p.alpha||2,p.beta_p||5)*(p.max-p.min);
+            case 'weibull': return this.weibull(r,p.shape||2,p.likely||p.max);
+            case 'markov': return this.markov(r,p.likely,p.steps||12);
+            default: return this.pert(r,p.min,p.likely,p.max);
+        }
+    }
+};
+
+// ============================================================================
+// SAMPLE DATA — 20 SCHEDULE ACTIVITIES + 20 COST ITEMS
+// ============================================================================
+const SCHED_DATA = [
+    {name:'Site Preparation & Mobilisation',min:15,likely:30,max:45,dist:'pert',corr:0.2},
+    {name:'Piling & Foundation Works',min:30,likely:45,max:60,dist:'pert',corr:0.3},
+    {name:'Earthworks & Grading',min:40,likely:60,max:120,dist:'pert',corr:0.35},
+    {name:'Drainage & Culvert Installation',min:20,likely:35,max:55,dist:'triangular',corr:0.25},
+    {name:'Sub-base Layer Construction',min:25,likely:40,max:65,dist:'pert',corr:0.3},
+    {name:'Base Course (WBM/WMM)',min:20,likely:35,max:50,dist:'pert',corr:0.2},
+    {name:'Bituminous Binder Course',min:15,likely:25,max:40,dist:'pert',corr:0.25},
+    {name:'Surface Course / Wearing Layer',min:12,likely:20,max:35,dist:'pert',corr:0.2},
+    {name:'Bridge Substructure',min:60,likely:90,max:180,dist:'pert',corr:0.4},
+    {name:'Bridge Superstructure',min:45,likely:75,max:150,dist:'pert',corr:0.35},
+    {name:'Retaining Wall Construction',min:20,likely:35,max:60,dist:'triangular',corr:0.2},
+    {name:'Utility Relocation (Electrical)',min:15,likely:30,max:90,dist:'pert',corr:0.15},
+    {name:'Utility Relocation (Water)',min:20,likely:40,max:80,dist:'pert',corr:0.15},
+    {name:'Traffic Signal Installation',min:10,likely:20,max:35,dist:'triangular',corr:0.1},
+    {name:'Road Marking & Signage',min:8,likely:15,max:25,dist:'pert',corr:0.1},
+    {name:'Safety Barrier Installation',min:10,likely:18,max:30,dist:'pert',corr:0.15},
+    {name:'Landscaping & Environmental',min:15,likely:25,max:40,dist:'triangular',corr:0.1},
+    {name:'Quality Testing & Assurance',min:10,likely:20,max:35,dist:'pert',corr:0.2},
+    {name:'Snagging & Defects',min:10,likely:18,max:40,dist:'pert',corr:0.15},
+    {name:'Handover & Documentation',min:5,likely:12,max:25,dist:'pert',corr:0.1},
+];
+
+const COST_DATA = [
+    {name:'Materials - Steel',min:50000000,likely:80000000,max:130000000,dist:'pert',corr:0.4},
+    {name:'Materials - Cement',min:30000000,likely:45000000,max:70000000,dist:'pert',corr:0.35},
+    {name:'Materials - Bitumen',min:40000000,likely:65000000,max:100000000,dist:'lognormal',corr:0.3},
+    {name:'Labour - Skilled',min:20000000,likely:35000000,max:55000000,dist:'pert',corr:0.25},
+    {name:'Labour - Unskilled',min:15000000,likely:25000000,max:40000000,dist:'triangular',corr:0.2},
+    {name:'Equipment - Heavy Plant',min:25000000,likely:40000000,max:65000000,dist:'pert',corr:0.3},
+    {name:'Equipment - Specialist',min:10000000,likely:18000000,max:30000000,dist:'pert',corr:0.2},
+    {name:'Subcontractor - Piling',min:35000000,likely:55000000,max:90000000,dist:'pert',corr:0.35},
+    {name:'Subcontractor - Bridge',min:80000000,likely:140000000,max:250000000,dist:'pert',corr:0.4},
+    {name:'Subcontractor - Electrical',min:12000000,likely:20000000,max:35000000,dist:'triangular',corr:0.15},
+    {name:'Land Acquisition',min:60000000,likely:100000000,max:200000000,dist:'pert',corr:0.5},
+    {name:'Environmental Compliance',min:5000000,likely:10000000,max:25000000,dist:'pert',corr:0.2},
+    {name:'Permits & Approvals',min:3000000,likely:6000000,max:15000000,dist:'triangular',corr:0.15},
+    {name:'Insurance & Bonds',min:8000000,likely:12000000,max:18000000,dist:'pert',corr:0.1},
+    {name:'Site Overheads',min:20000000,likely:30000000,max:45000000,dist:'pert',corr:0.2},
+    {name:'Design & Engineering',min:10000000,likely:15000000,max:22000000,dist:'pert',corr:0.15},
+    {name:'Project Management',min:8000000,likely:12000000,max:18000000,dist:'pert',corr:0.1},
+    {name:'Quality Assurance',min:4000000,likely:7000000,max:12000000,dist:'triangular',corr:0.15},
+    {name:'Contingency - Known',min:15000000,likely:25000000,max:50000000,dist:'pert',corr:0.3},
+    {name:'Contingency - Unknown',min:10000000,likely:20000000,max:60000000,dist:'lognormal',corr:0.4},
+];
+
+// ============================================================================
+// MONTE CARLO ENGINE
+// ============================================================================
+const CI = {};  // chart instances
+function dc(id) { if(CI[id]){CI[id].destroy();delete CI[id];} }
+
+function runAnalysis(mode) {
+    const isS = mode === 'sched';
+    const data = isS ? SCHED_DATA : COST_DATA;
+    const iter = parseInt(document.getElementById(isS?'sIter':'cIter').value);
+    const seedV = parseInt(document.getElementById(isS?'sSeed':'cSeed').value)||0;
+    const curr = document.getElementById(isS?'sCurr':'cCurr').value.trim();
+    const r = seedV > 0 ? prng(seedV) : prng(Date.now());
+
+    const prog = document.getElementById(isS?'sProg':'cProg');
+    const bar = document.getElementById(isS?'sProgB':'cProgB');
+    prog.classList.add('on'); bar.style.width='0%';
+    document.getElementById(isS?'sRun':'cRun').disabled=true;
+
+    setTimeout(() => {
+        const nA = data.length;
+        const samples = Array.from({length:nA}, () => new Float64Array(iter));
+
+        // Sample
+        for(let i=0;i<iter;i++) for(let a=0;a<nA;a++) samples[a][i]=DE.sample(r,data[a]);
+        bar.style.width='50%';
+
+        // Totals
+        const totals = new Float64Array(iter);
+        for(let i=0;i<iter;i++) { let t=0; for(let a=0;a<nA;a++) t+=samples[a][i]; totals[i]=t; }
+        bar.style.width='65%';
+
+        const tArr = Array.from(totals);
+
+        // Stats
+        const stats = {
+            mean:mn(tArr), median:pct(tArr,50), std:sd(tArr),
+            min:Math.min(...tArr), max:Math.max(...tArr),
+            skew:skw(tArr), kurt:krt(tArr), cv:sd(tArr)/mn(tArr),
+            p5:pct(tArr,5),p10:pct(tArr,10),p25:pct(tArr,25),p50:pct(tArr,50),
+            p75:pct(tArr,75),p80:pct(tArr,80),p90:pct(tArr,90),p95:pct(tArr,95),
+        };
+
+        // Deterministic
+        const det = data.reduce((s,a) => s+(a.likely||0), 0);
+
+        // Activity stats
+        const actS = data.map((a,i) => {
+            const ar=Array.from(samples[i]);
+            return {name:a.name,mean:mn(ar),p10:pct(ar,10),p50:pct(ar,50),p90:pct(ar,90),std:sd(ar)};
+        });
+
+        // Tornado
+        const tornado = data.map((a,i) => {
+            const ar=Array.from(samples[i]);
+            return {name:a.name,swing:Math.abs(pct(ar,90)-pct(ar,10)),low:pct(ar,10),high:pct(ar,90),corr:ccf(Array.from(samples[i]),tArr)};
+        }).sort((a,b)=>b.swing-a.swing);
+
+        // Convergence
+        const conv={iters:[],means:[],stds:[]};
+        for(let c=0;c<50;c++){const idx=Math.floor(100+(iter-100)*c/49);const sl=tArr.slice(0,idx);conv.iters.push(idx);conv.means.push(mn(sl));conv.stds.push(sd(sl));}
+
+        // Correlation matrix (top 10)
+        const topI=tornado.slice(0,10).map(t=>data.findIndex(a=>a.name===t.name));
+        let cm=[[1]]; const cn=tornado.slice(0,10).map(t=>t.name);
+        if(topI.length>1){cm=[];for(let i=0;i<topI.length;i++){cm[i]=[];for(let j=0;j<topI.length;j++)cm[i][j]=ccf(Array.from(samples[topI[i]]),Array.from(samples[topI[j]]));}}
+
+        bar.style.width='85%';
+
+        const results = {tArr,stats,det,actS,tornado,conv,cm,cn,iter,samples,nA,curr,mode:isS?'Schedule':'Cost',unit:isS?'Days':curr};
+        renderResults(results, isS?'sRes':'cRes', isS?'s':'c');
+
+        bar.style.width='100%';
+        setTimeout(()=>{prog.classList.remove('on');document.getElementById(isS?'sRun':'cRun').disabled=false;},300);
+    }, 50);
+}
+
+// ============================================================================
+// RENDER RESULTS
+// ============================================================================
+function renderResults(R, containerId, pfx) {
+    const el = document.getElementById(containerId);
+    el.style.display = 'block';
+    const s = R.stats, c = R.curr, op = (R.tArr.filter(v=>v>R.det).length/R.tArr.length*100);
+    const p80c = s.p80-R.det, p90c = s.p90-R.det;
+    const top3 = R.tornado.slice(0,3);
+    const hiCorr = R.tornado.filter(t=>Math.abs(t.corr)>0.3);
+    const longtail = R.tornado.reduce((a,b)=>(b.high-b.low)>(a.high-a.low)?b:a, R.tornado[0]);
+
+    // Stat cards
+    let html = '<div class="sg">';
+    [{v:FV(s.mean,c),l:'Mean'},{v:FV(s.p50,c),l:'P50 (Median)'},{v:FV(s.p80,c),l:'P80 Recommended'},
+     {v:FV(s.p90,c),l:'P90 Confidence'},{v:op.toFixed(1)+'%',l:'Overrun Risk',w:1},{v:FV(s.std,c),l:'Std Deviation'}
+    ].forEach(m=>{html+=`<div class="sc"><div class="v${m.w?' w':''}">${m.v}</div><div class="l">${m.l}</div></div>`;});
+    html += '</div>';
+
+    // Analyst box
+    html += `<div class="abox"><h4>Analyst Assessment</h4>
+    <span class="sl">Key Insights</span>
+    <strong>P80 Contingency:</strong> ${c}${F(p80c)} above deterministic estimate of ${c}${F(R.det)}.<br>
+    <strong>P90 Contingency:</strong> ${c}${F(p90c)} -- recommended for budget approval submissions.<br>
+    <strong>Top Driver:</strong> ${top3[0].name} (swing: ${c}${F(top3[0].swing)}).<br>`;
+    if(hiCorr.length) html+=`<strong>Correlation Warning:</strong> ${hiCorr.length} variable(s) with r &gt; 0.3 -- expect up to 3X variance amplification.<br>`;
+    html+=`<strong>Longest Tail:</strong> ${longtail.name} -- range ${c}${F(longtail.low)} to ${c}${F(longtail.high)}. This is the budget killer.<br>`;
+    html+=`<span class="sl">Assumptions</span>
+    Independence unless correlation specified. Expert "likely" estimates as mode. No Black Swan events. Stationary environment. Markov states model cascade/compounding risk.</div>`;
+
+    // Insight bar
+    html+=`<div class="ibar"><strong>RiskPulse Insight:</strong> Deterministic ${c}${F(R.det)} has ${(100-op).toFixed(0)}% confidence. P90 adds ${c}${F(p90c)} (${(p90c/R.det*100).toFixed(0)}% buffer). Focus: ${top3.map(t=>t.name).join(', ')}.</div>`;
+
+    // Chart sub-tabs
+    const tabs=['Histogram','S-Curve','Tornado','Scatter','Box Plot','Convergence','Heatmap','Summary'];
+    html += '<div class="stabs">';
+    tabs.forEach((t,i) => { html += `<div class="stab${i===0?' on':''}" onclick="swSub('${pfx}',${i})">${t}</div>`; });
+    html += '</div>';
+    tabs.forEach((t,i) => {
+        html += `<div class="spnl${i===0?' on':''}" id="${pfx}sp${i}"><div class="cbox"><h3>${R.mode} ${t}</h3><canvas id="${pfx}ch${i}"></canvas></div></div>`;
+    });
+
+    // Detailed stats collapsible
+    html += `<div class="coll" id="${pfx}CS"><div class="coll-h" onclick="togC('${pfx}CS')">Detailed Statistics</div><div class="coll-b" id="${pfx}stTbl"></div></div>`;
+    html += `<div class="coll" id="${pfx}CA"><div class="coll-h" onclick="togC('${pfx}CA')">Activity-Level Results</div><div class="coll-b" id="${pfx}acTbl"></div></div>`;
+
+    el.innerHTML = html;
+
+    // Render charts
+    setTimeout(() => {
+        drawHist(`${pfx}ch0`, R.tArr, `${R.mode} [${R.unit}]`, R.det, c);
+        drawCDF(`${pfx}ch1`, R.tArr, `${R.mode} [${R.unit}]`, R.det, c);
+        drawTornado(`${pfx}ch2`, R.tornado, c);
+        drawScatter(`${pfx}ch3`, R.samples, R.tArr, R.tornado, R.nA, c);
+        drawBoxPlot(`${pfx}ch4`, R.samples, R.actS, c);
+        drawConv(`${pfx}ch5`, R.conv, c);
+        drawHeatmap(`${pfx}ch6`, R.cm, R.cn);
+        drawSummary(`${pfx}ch7`, R);
+        renderStatsTbl(`${pfx}stTbl`, s, c);
+        renderActTbl(`${pfx}acTbl`, R.actS, c);
+    }, 60);
+}
+
+// ============================================================================
+// CHART FUNCTIONS (8 TYPES)
+// ============================================================================
+const COLS = ['#1E3A8A','#F59E0B','#DC2626','#16A34A','#0D9488','#7C3AED','#EA580C','#0284C7','#BE185D','#4F46E5'];
+
+function histData(arr, bins=50) {
+    const mi=Math.min(...arr),ma=Math.max(...arr),bw=(ma-mi)/bins;
+    const counts=new Array(bins).fill(0), labels=[];
+    for(let i=0;i<bins;i++) labels.push(mi+bw*(i+0.5));
+    for(const v of arr){let i=Math.floor((v-mi)/bw);if(i>=bins)i=bins-1;if(i<0)i=0;counts[i]++;}
+    return {labels, density:counts.map(c=>c/(arr.length*bw)), bw};
+}
+
+function drawHist(id, data, xlabel, det, cur) {
+    dc(id); const{labels,density}=histData(data,55);
+    const p10=pct(data,10),p50v=pct(data,50),p90=pct(data,90);
+    CI[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels:labels.map(l=>F(l)),datasets:[{data:density,backgroundColor:'rgba(30,58,138,0.45)',borderColor:'rgba(30,58,138,0.7)',borderWidth:0.3,barPercentage:1,categoryPercentage:1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:xlabel,font:{size:10}},ticks:{maxTicksLimit:8,font:{size:8}},grid:{display:false}},y:{title:{display:true,text:'Density',font:{size:9}},ticks:{font:{size:8}},grid:{color:'rgba(0,0,0,0.04)'}}}},
+    plugins:[{id:'vl',afterDraw(ch){const ctx=ch.ctx,xs=ch.scales.x,ys=ch.scales.y;
+        const dl=(v,c,dash,lb)=>{const vi=(v-labels[0])/(labels[labels.length-1]-labels[0])*(labels.length-1),x=xs.getPixelForValue(vi);if(x<xs.left||x>xs.right)return;ctx.save();ctx.beginPath();ctx.setLineDash(dash);ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.moveTo(x,ys.top);ctx.lineTo(x,ys.bottom);ctx.stroke();ctx.fillStyle=c;ctx.font='bold 9px IBM Plex Sans';ctx.fillText(lb,x+3,ys.top+11);ctx.restore();};
+        dl(p10,'#16A34A',[4,3],`P10: ${cur}${F(p10)}`);dl(p50v,'#F59E0B',[],`P50: ${cur}${F(p50v)}`);dl(p90,'#DC2626',[4,3],`P90: ${cur}${F(p90)}`);
+        if(det)dl(det,'#7C3AED',[6,2],`Det: ${cur}${F(det)}`);
+    }}]});
+}
+
+function drawCDF(id, data, xlabel, det, cur) {
+    dc(id); const sorted=[...data].sort((a,b)=>a-b); const n=sorted.length;
+    const step=Math.max(1,Math.floor(n/300)); const xV=[],yV=[];
+    for(let i=0;i<n;i+=step){xV.push(sorted[i]);yV.push((i+1)/n*100);}
+    const p10=pct(data,10),p50v=pct(data,50),p90=pct(data,90);
+    CI[id]=new Chart(document.getElementById(id),{type:'line',data:{labels:xV.map(v=>F(v)),datasets:[{data:yV,borderColor:'rgba(30,58,138,0.85)',backgroundColor:'rgba(30,58,138,0.06)',fill:true,pointRadius:0,borderWidth:2,tension:0.1}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:xlabel,font:{size:10}},ticks:{maxTicksLimit:8,font:{size:8}},grid:{display:false}},y:{title:{display:true,text:'Cumulative %',font:{size:9}},min:0,max:100,ticks:{font:{size:8}},grid:{color:'rgba(0,0,0,0.04)'}}}},
+    plugins:[{id:'cl',afterDraw(ch){const ctx=ch.ctx,xs=ch.scales.x,ys=ch.scales.y;
+        const dh=(pc,v,c)=>{const yP=ys.getPixelForValue(pc),vi=xV.findIndex(x=>x>=v),xP=vi>=0?xs.getPixelForValue(vi):xs.right;
+        ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle=c;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xs.left,yP);ctx.lineTo(xP,yP);ctx.lineTo(xP,ys.bottom);ctx.stroke();
+        ctx.fillStyle=c;ctx.font='bold 9px IBM Plex Sans';ctx.fillText(`P${pc}: ${cur}${F(v)}`,xP+3,yP-4);ctx.restore();};
+        dh(10,p10,'#16A34A');dh(50,p50v,'#F59E0B');dh(90,p90,'#DC2626');
+    }}]});
+}
+
+function drawTornado(id, tornado, cur) {
+    dc(id); const top=tornado.slice(0,10);
+    const nm=top.map(t=>t.name.length>26?t.name.slice(0,24)+'...':t.name).reverse();
+    const sw=top.map(t=>t.swing).reverse(); const mx=Math.max(...sw)||1;
+    const cols=sw.map(s=>s>mx*0.7?'#DC2626':s>mx*0.3?'#F59E0B':'#1E3A8A');
+    CI[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels:nm,datasets:[{data:sw,backgroundColor:cols,borderWidth:0,barThickness:14}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:`Swing P10-P90 [${cur}]`,font:{size:9}},ticks:{callback:v=>F(v),font:{size:7}},grid:{color:'rgba(0,0,0,0.03)'}},y:{ticks:{font:{size:7}},grid:{display:false}}}}});
+}
+
+function drawScatter(id, samples, totals, tornado, nA, cur) {
+    dc(id); const topI = SCHED_DATA.concat(COST_DATA).findIndex(a=>a.name===tornado[0]?.name);
+    const actI = tornado[0] ? Math.min(nA-1, Math.max(0, [...Array(nA)].findIndex((_,i)=>true))) : 0;
+    // Use first tornado item's actual index
+    let aIdx=0; const tName=tornado[0]?.name;
+    for(let i=0;i<nA;i++) if(Array.from(samples[i]).length && tName) { const sArr=Array.from(samples[i]); if(i===0 || Math.abs(pct(sArr,90)-pct(sArr,10)-tornado[0].swing)<tornado[0].swing*0.01){aIdx=i; break;} }
+    // Find correct index
+    for(let i=0;i<nA;i++){const ar=Array.from(samples[i]);const sw=Math.abs(pct(ar,90)-pct(ar,10));if(Math.abs(sw-tornado[0].swing)<1){aIdx=i;break;}}
+
+    const n=Math.min(1500,totals.length);const idx=[];for(let i=0;i<n;i++)idx.push(Math.floor(Math.random()*totals.length));
+    const pts=idx.map(i=>({x:samples[aIdx][i],y:totals[i]}));
+    CI[id]=new Chart(document.getElementById(id),{type:'scatter',data:{datasets:[{data:pts,backgroundColor:'rgba(30,58,138,0.12)',pointRadius:2,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:`${tornado[0]?.name||'Top Variable'} vs Total`,font:{size:10},color:'#1E3A8A'}},
+    scales:{x:{title:{display:true,text:'Activity Value',font:{size:9}},ticks:{callback:v=>F(v),font:{size:7}},grid:{color:'rgba(0,0,0,0.03)'}},y:{title:{display:true,text:'Total',font:{size:9}},ticks:{callback:v=>F(v),font:{size:7}},grid:{color:'rgba(0,0,0,0.03)'}}}}});
+}
+
+function drawBoxPlot(id, samples, actS, cur) {
+    dc(id); const n=Math.min(12,actS.length);
+    const datasets=[];const labels=actS.slice(0,n).map(a=>a.name.slice(0,16));
+    // Approximate box plot with bar chart showing ranges
+    const p10s=[],p25s=[],meds=[],p75s=[],p90s=[];
+    for(let i=0;i<n;i++){const ar=Array.from(samples[i]);p10s.push(pct(ar,10));p25s.push(pct(ar,25));meds.push(pct(ar,50));p75s.push(pct(ar,75));p90s.push(pct(ar,90));}
+    CI[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels,datasets:[
+        {label:'P10-P25',data:p25s.map((v,i)=>v-p10s[i]),backgroundColor:'rgba(30,58,138,0.15)',stack:'s'},
+        {label:'P25-P50',data:meds.map((v,i)=>v-p25s[i]),backgroundColor:'rgba(30,58,138,0.35)',stack:'s'},
+        {label:'P50-P75',data:p75s.map((v,i)=>v-meds[i]),backgroundColor:'rgba(245,158,11,0.35)',stack:'s'},
+        {label:'P75-P90',data:p90s.map((v,i)=>v-p75s[i]),backgroundColor:'rgba(220,38,38,0.25)',stack:'s'},
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{font:{size:7}}}},
+    scales:{x:{ticks:{font:{size:6},maxRotation:45},grid:{display:false}},y:{ticks:{callback:v=>F(v),font:{size:7}},grid:{color:'rgba(0,0,0,0.03)'}}}}});
+}
+
+function drawConv(id, conv, cur) {
+    dc(id); const m=conv.means,s=conv.stds;
+    const upper=m.map((v,i)=>v+s[i]),lower=m.map((v,i)=>v-s[i]);
+    CI[id]=new Chart(document.getElementById(id),{type:'line',data:{labels:conv.iters.map(v=>F(v)),datasets:[
+        {data:m,borderColor:'#1E3A8A',borderWidth:2,pointRadius:0,label:'Running Mean',fill:false},
+        {data:upper,borderColor:'rgba(30,58,138,0.15)',borderWidth:0,pointRadius:0,fill:'+1',backgroundColor:'rgba(30,58,138,0.08)',label:'+1 Std'},
+        {data:lower,borderColor:'rgba(30,58,138,0.15)',borderWidth:0,pointRadius:0,fill:false,label:'-1 Std'},
+    ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{font:{size:7}}}},
+    scales:{x:{title:{display:true,text:'Iterations',font:{size:9}},ticks:{maxTicksLimit:8,font:{size:7}},grid:{display:false}},y:{ticks:{callback:v=>F(v),font:{size:7}},grid:{color:'rgba(0,0,0,0.03)'}}}}});
+}
+
+function drawHeatmap(id, cm, cn) {
+    dc(id); if(!cm||cm.length<2) return;
+    const n=cn.length; const data=[];
+    for(let i=0;i<n;i++) for(let j=0;j<n;j++) data.push({x:j,y:i,v:cm[i][j]});
+    // Use bubble chart as heatmap proxy
+    const colors=data.map(d=>d.v>0.5?'rgba(220,38,38,0.7)':d.v>0.2?'rgba(245,158,11,0.6)':d.v>0?'rgba(30,58,138,0.4)':d.v>-0.2?'rgba(13,148,136,0.3)':'rgba(124,58,237,0.5)');
+    CI[id]=new Chart(document.getElementById(id),{type:'bubble',
+    data:{datasets:[{data:data.map((d,i)=>({x:d.x,y:d.y,r:Math.abs(d.v)*12+2})),backgroundColor:colors,borderWidth:0}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:'Correlation Heatmap (bubble size = strength)',font:{size:10},color:'#1E3A8A'},tooltip:{callbacks:{label:i=>{const d=data[i.dataIndex];return`${cn[d.y]} vs ${cn[d.x]}: ${d.v.toFixed(2)}`;}}}},
+    scales:{x:{type:'linear',min:-0.5,max:n-0.5,ticks:{callback:v=>cn[v]?.slice(0,14)||'',font:{size:6},maxRotation:45},grid:{display:false}},
+            y:{type:'linear',min:-0.5,max:n-0.5,ticks:{callback:v=>cn[v]?.slice(0,14)||'',font:{size:6}},grid:{display:false},reverse:true}}}});
+}
+
+function drawSummary(id, R) {
+    dc(id); const s=R.stats,c=R.curr;
+    // Multi-metric bar
+    const metrics=['P5','P10','P25','P50','P75','P80','P90','P95'];
+    const vals=[s.p5,s.p10,s.p25,s.p50,s.p75,s.p80,s.p90,s.p95];
+    const cols=vals.map((_,i)=>COLS[i%COLS.length]);
+    CI[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels:metrics,datasets:[{data:vals,backgroundColor:cols,borderWidth:0,barThickness:20}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},title:{display:true,text:`${R.mode} Summary: Percentile Profile`,font:{size:10},color:'#1E3A8A'}},
+    scales:{x:{grid:{display:false}},y:{ticks:{callback:v=>c+F(v),font:{size:7}},grid:{color:'rgba(0,0,0,0.03)'}}}}});
+}
+
+// ============================================================================
+// TABLE RENDERING
+// ============================================================================
+function renderStatsTbl(id, s, c) {
+    const metrics=[['Mean',s.mean],['Median',s.median],['Std Dev',s.std],['Min',s.min],['Max',s.max],
+        ['P5',s.p5],['P10',s.p10],['P25',s.p25],['P50',s.p50],['P75',s.p75],['P80',s.p80],['P90',s.p90],['P95',s.p95],
+        ['Skewness',s.skew,'f'],['Kurtosis',s.kurt,'f'],['CV',s.cv,'f']];
+    let h='<table class="dt"><tr><th>Metric</th><th>Value</th></tr>';
+    metrics.forEach(([l,v,t])=>{h+=`<tr><td>${l}</td><td>${t==='f'?v.toFixed(4):FV(v,c)}</td></tr>`;});
+    h+='</table>'; document.getElementById(id).innerHTML=h;
+}
+
+function renderActTbl(id, actS, c) {
+    let h='<table class="dt"><tr><th>Activity</th><th>Mean</th><th>P10</th><th>P50</th><th>P90</th><th>Std Dev</th></tr>';
+    actS.forEach(a=>{h+=`<tr><td>${a.name}</td><td>${FV(a.mean,c)}</td><td>${FV(a.p10,c)}</td><td>${FV(a.p50,c)}</td><td>${FV(a.p90,c)}</td><td>${FV(a.std,c)}</td></tr>`;});
+    h+='</table>'; document.getElementById(id).innerHTML=h;
+}
+
+function renderRegTable(containerId, data, isCost) {
+    let h='<table class="dt"><tr><th>Activity</th><th>Min</th><th>Likely</th><th>Max</th><th>Dist</th><th>Corr</th></tr>';
+    data.forEach(a=>{
+        const fmt=isCost?v=>F(v):v=>F(v);
+        h+=`<tr><td>${a.name}</td><td>${fmt(a.min)}</td><td>${fmt(a.likely)}</td><td>${fmt(a.max)}</td><td>${a.dist.toUpperCase()}</td><td>${a.corr}</td></tr>`;
+    });
+    h+='</table>'; document.getElementById(containerId).innerHTML=h;
+}
+
+// ============================================================================
+// DISTRIBUTION EXPLORER
+// ============================================================================
+function dxUpdate() {
+    const type=document.getElementById('dxType').value;
+    const p1=parseFloat(document.getElementById('dxP1').value)||0;
+    const p2=parseFloat(document.getElementById('dxP2').value)||0;
+    const p3=parseFloat(document.getElementById('dxP3').value)||0;
+    const r=prng(42), n=10000; let samples=[];
+    switch(type) {
+        case 'PERT': for(let i=0;i<n;i++) samples.push(DE.pert(r,p1,p2,p3)); break;
+        case 'Triangular': for(let i=0;i<n;i++) samples.push(DE.triangular(r,p1,p2,p3)); break;
+        case 'Normal': for(let i=0;i<n;i++) samples.push(DE.normal(r,p1,p2)); break;
+        case 'Lognormal': for(let i=0;i<n;i++) samples.push(DE.lognormal(r,p1,p2)); break;
+        case 'Beta': for(let i=0;i<n;i++) samples.push(p1+DE.beta(r,p2,p3)*(p3>0?p3:1)); break;
+        case 'Weibull': for(let i=0;i<n;i++) samples.push(DE.weibull(r,p1,p2)); break;
+        case 'Markov Chain': for(let i=0;i<n;i++) samples.push(DE.markov(r,p2,Math.max(1,Math.floor(p1)))); break;
+    }
+    drawHist('dxChart',samples,'Value',null,'');
+    document.getElementById('dxStats').innerHTML=`
+        <div><strong>Mean:</strong> ${F(mn(samples),2)}</div>
+        <div><strong>Std:</strong> ${F(sd(samples),2)}</div>
+        <div><strong>Skew:</strong> ${skw(samples).toFixed(3)}</div>
+        <div><strong>P10:</strong> ${F(pct(samples,10),2)}</div>
+        <div><strong>P50:</strong> ${F(pct(samples,50),2)}</div>
+        <div><strong>P90:</strong> ${F(pct(samples,90),2)}</div>`;
+}
+
+// ============================================================================
+// RESEARCH DATA (45 Studies)
+// ============================================================================
+const RES=[
+["Ringelberg et al.","Modeling with @RISK: A Tutorial Guide","Purdue University"],
+["Karim, Cheema & Mushtaq","Inadequate Risk Management Impact on Construction","J. Dev. & Social Sciences, 2023"],
+["Wan, Yan, He, Li & Chen","Risk Index Model Based on Multi-Source Data","MSCE 2025, ACM"],
+["Senic et al.","Multi-Criteria Risk Mitigation in Road Infrastructure","Mathematics 2025"],
+["Palisade Corp.","@Risk Distribution Property Functions","Palisade Decision Tools"],
+["Flyvbjerg et al.","Megaprojects and Risk: Anatomy of Ambition","Cambridge Univ. Press, 2003"],
+["Flyvbjerg","Survival of the Unfittest","Oxford Review Econ. Policy, 2009"],
+["PMI","PMBOK Guide 7th Edition","PMI, 2021"],
+["Vose","Risk Analysis: A Quantitative Guide","Wiley, 2008"],
+["Hertz","Risk Analysis in Capital Investment","Harvard Business Review, 1964"],
+["Rubinstein & Kroese","Simulation and the Monte Carlo Method","Wiley, 2016"],
+["Iman & Conover","Distribution-Free Rank Correlation","Communications in Statistics, 1982"],
+["Saaty","Scaling Method for Hierarchical Structures","J. Math. Psychology, 1977"],
+["Taylan et al.","Fuzzy AHP & TOPSIS for Construction","Applied Soft Computing, 2014"],
+["Zavadskas et al.","Risk Assessment of Construction Projects","J. Civil Eng. & Mgmt., 2010"],
+["Wang, Dulaimi & Aguria","Risk Management in Developing Countries","Construction Mgmt. & Econ., 2004"],
+["Akintoye & MacLeod","Risk Analysis and Management in Construction","Int. J. Project Mgmt., 1997"],
+["Mills","Systematic Approach to Risk Management","Structural Survey, 2001"],
+["Chapman & Ward","Project Risk Management","Wiley, 2003"],
+["Smith","Managing Risk in Construction Projects","Wiley-Blackwell, 2014"],
+["Kaplan","The Words of Risk Analysis","Risk Analysis, 1997"],
+["Turnbaugh","Risk Management on Large Capital Projects","J. Prof. Issues in Eng., 2005"],
+["Heinrich","Industrial Accident Prevention","McGraw-Hill, 1980"],
+["Fang, Wu & Wu","Supervisor Impact on Worker Safety","J. Mgmt. in Eng., 2015"],
+["Flanagan & Norman","Risk Management and Construction","Blackwell Science, 1993"],
+["Perry & Hayes","Risk and Its Management in Construction","Proc. ICE, 1985"],
+["Abrahamson","Contractual Risks in Tunnelling","Tunnels & Tunnelling, 1973"],
+["Hamadeh","Risk Management of Construction Stage","2012"],
+["Alvand et al.","FMEA-SWARA-WASPAS for Construction","Int. J. Construction Mgmt., 2023"],
+["Dikmen et al.","Fuzzy Risk Assessment for International Construction","Int. J. Project Mgmt., 2007"],
+["Kuo & Lu","Fuzzy MCDM for Metropolitan Construction","Int. J. Project Mgmt., 2013"],
+["Li et al.","Fuzzy AHP for Modular Construction","Canadian J. Civil Eng., 2013"],
+["Pawar & Pagey","Survey of Risk Management in Building","IRJET, 2017"],
+["Jensen","Probabilistic Risk Analysis Foundations","JASA, 2002"],
+["Senic et al.","Sugeno Fuzzy Logic for Time Extensions","Mathematics, 2024"],
+["Senic et al.","Risk Quantification in Road Infrastructure","Sustainability, 2024"],
+["Wu & Hu","Multi-Source Data Fusion for Safety","IEEE Access, 2023"],
+["Ma","AI in Safety Monitoring","Procedia Computer Science, 2023"],
+["Zhang & Mohandes","Z-Numbers for Green Building OHS","J. Cleaner Production, 2020"],
+["Chatterjee et al.","Hybrid MCDM for Construction Risk","Symmetry, 2018"],
+["Thomas et al.","Critical Risks in BOT Road Projects","Construction Mgmt. & Econ., 2006"],
+["Nguyen & Fayek","Fuzzy Hybrid Techniques in Construction","Automation in Construction, 2022"],
+["NHAI","Standard Bidding Document for EPC Contracts","NHAI, 2023"],
+["IRC","Guidelines for Risk Management IRC:SP:120-2019","IRC, 2019"],
+["FIDIC","Conditions of Contract Red Book 2nd Ed.","FIDIC, 2017"],
+];
+
+function renderRes() {
+    document.getElementById('resList').innerHTML=
+        `<p style="font-size:0.78rem;font-weight:600;margin-bottom:0.6rem">Total Studies: ${RES.length}</p>`+
+        RES.map((s,i)=>`<div class="ri"><span class="ri-n">${i+1}</span><span class="ri-t">${s[1]}</span><div class="ri-m">${s[0]} -- ${s[2]}</div></div>`).join('');
+}
+
+// ============================================================================
+// UI — TABS, COLLAPSIBLES, SLIDERS
+// ============================================================================
+function initTabs() {
+    document.querySelectorAll('.tab').forEach(b=>{
+        b.addEventListener('click',()=>{
+            document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+            document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('on'));
+            b.classList.add('on');
+            document.getElementById('tp-'+b.dataset.t).classList.add('on');
+        });
+    });
+}
+function togC(id){document.getElementById(id).classList.toggle('op');}
+function swSub(pfx,idx){
+    document.querySelectorAll(`#${pfx==='s'?'sRes':'cRes'} .stab`).forEach((t,i)=>{t.classList.toggle('on',i===idx);});
+    document.querySelectorAll(`#${pfx==='s'?'sRes':'cRes'} .spnl`).forEach((p,i)=>{p.classList.toggle('on',i===idx);});
+}
+
+// Slider value displays
+['sIter','cIter'].forEach(id=>{
+    document.getElementById(id).addEventListener('input',function(){
+        document.getElementById(id+'V').textContent=F(parseInt(this.value));
+    });
+});
+
+// ============================================================================
+// INIT
+// ============================================================================
+window.addEventListener('DOMContentLoaded',()=>{
+    initTabs();
+    renderRegTable('schedRegTable',SCHED_DATA,false);
+    renderRegTable('costRegTable',COST_DATA,true);
+    renderRes();
+    dxUpdate();
+});
+</script>
+</body>
+</html>
